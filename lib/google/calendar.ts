@@ -212,37 +212,170 @@ export async function getEventsForMonth(
   month: number,
   calendarId: string = GOOGLE_CALENDAR_ID
 ): Promise<CalendarEvent[]> {
+  // TEMPORARY: Return mock data for testing
+  const USE_MOCK_DATA = true; // Set to false to use real API
+
+  if (USE_MOCK_DATA) {
+    console.log('📅 Using MOCK data for testing');
+    const today = new Date();
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+
+    // Create mock events for the current month
+    const mockEvents: CalendarEvent[] = [
+      // Past event
+      {
+        id: 'mock-1',
+        summary: 'Past Workshop: Web Development',
+        description: 'Introduction to web development with React',
+        start: {
+          dateTime: new Date(currentYear, currentMonth, 5, 14, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        end: {
+          dateTime: new Date(currentYear, currentMonth, 5, 16, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        location: 'Engineering Center Room 123',
+        status: 'confirmed',
+      },
+      // Current/upcoming event
+      {
+        id: 'mock-2',
+        summary: 'Team Meeting: Project Planning',
+        description: 'Weekly team sync and project updates',
+        start: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 2, 10, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        end: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 2, 11, 30).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        location: 'Virtual - Zoom',
+        status: 'confirmed',
+      },
+      // Future event 1
+      {
+        id: 'mock-3',
+        summary: 'AI Workshop: Building with Claude',
+        description: 'Learn to build AI applications with Claude API',
+        start: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 5, 18, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        end: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 5, 20, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        location: 'Innovation Lab',
+        status: 'confirmed',
+      },
+      // Future event 2
+      {
+        id: 'mock-4',
+        summary: 'Hackathon Kickoff',
+        description: '24-hour hackathon event',
+        start: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 7, 9, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        end: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 8, 9, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        location: 'Student Union',
+        status: 'confirmed',
+      },
+      // Future event 3
+      {
+        id: 'mock-5',
+        summary: 'Guest Speaker: Tech Industry',
+        description: 'Industry expert sharing insights',
+        start: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 10, 17, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        end: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 10, 18, 30).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        location: 'Auditorium A',
+        status: 'confirmed',
+      },
+      // Future event 4
+      {
+        id: 'mock-6',
+        summary: 'Code Review Session',
+        description: 'Collaborative code review and best practices',
+        start: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 14, 15, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        end: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 14, 17, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        location: 'CS Lab 101',
+        status: 'confirmed',
+      },
+      // Future event 5 - Far out
+      {
+        id: 'mock-7',
+        summary: 'End of Semester Showcase',
+        description: 'Student project presentations',
+        start: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 20, 16, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        end: {
+          dateTime: new Date(currentYear, currentMonth, today.getDate() + 20, 19, 0).toISOString(),
+          timeZone: 'America/Phoenix',
+        },
+        location: 'Grand Hall',
+        status: 'confirmed',
+      },
+    ];
+
+    // Filter events to only include those in the requested month
+    return mockEvents.filter(event => {
+      const eventDate = new Date(event.start.dateTime!);
+      return eventDate.getMonth() === month && eventDate.getFullYear() === year;
+    });
+  }
+
+  // Original API call code
   // Get the first day of the month and find what day of the week it falls on
   const firstDayOfMonth = new Date(year, month, 1);
   const firstDayOfWeek = firstDayOfMonth.getDay(); // 0 = Sunday, 1 = Monday, etc.
-  
+
   // Calculate the start date to include the previous month's visible days
   // We want to go back to the start of the week that contains the first day of the month
   const startDate = new Date(firstDayOfMonth);
   startDate.setDate(startDate.getDate() - firstDayOfWeek);
-  
+
   // Get the last day of the month and find what day of the week it falls on
   const lastDayOfMonth = new Date(year, month + 1, 0);
   const lastDayOfWeek = lastDayOfMonth.getDay();
-  
+
   // Calculate the end date to include the next month's visible days
   // We want to go forward to the end of the week that contains the last day of the month
   const endDate = new Date(lastDayOfMonth);
   endDate.setDate(endDate.getDate() + (6 - lastDayOfWeek));
   endDate.setHours(23, 59, 59, 999);
-  
+
   const timeMin = startDate.toISOString();
   const timeMax = endDate.toISOString();
-  
+
   console.log('📅 getEventsForMonth called with:', { year, month, monthName: firstDayOfMonth.toLocaleString('default', { month: 'long' }) });
-  console.log('📅 Calendar grid range:', { 
-    startDate: startDate.toISOString(), 
+  console.log('📅 Calendar grid range:', {
+    startDate: startDate.toISOString(),
     endDate: endDate.toISOString(),
     firstDayOfWeek,
     lastDayOfWeek
   });
   console.log('📅 timeMin:', timeMin, 'timeMax:', timeMax);
-  
+
   return fetchCalendarEvents(calendarId, timeMin, timeMax);
 }
 
