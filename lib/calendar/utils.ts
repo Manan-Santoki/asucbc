@@ -331,6 +331,8 @@ export function generateAddToCalendarUrl(event: CalendarEvent): string {
  * Get the first two upcoming events from today onwards
  * Returns a Set of event IDs that should show details for future events
  * Note: Past events are handled separately and always show details
+ *
+ * @deprecated This function is no longer used. All events now show their names in the calendar.
  */
 export function getUpcomingEventIds(events: CalendarEvent[], referenceDate: Date = new Date()): Set<string> {
   const today = new Date();
@@ -366,6 +368,8 @@ export function getUpcomingEventIds(events: CalendarEvent[], referenceDate: Date
  * Check if an event should show details
  * - Past events: Always show details
  * - Future events: Only show details for first two upcoming events
+ *
+ * @deprecated This function is no longer used. All events now show their names in the calendar.
  */
 export function shouldShowEventDetails(event: CalendarEvent, upcomingEventIds: Set<string>): boolean {
   const today = new Date();
